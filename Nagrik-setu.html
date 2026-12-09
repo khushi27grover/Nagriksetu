@@ -1,0 +1,153 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Nagrik Setu</title>
+<meta name="claude:search" content="Nagrik Setu is an AI-assisted citizen grievance portal prototype. Citizens file complaints in English, Hindi or Hinglish; officers see a prioritised dashboard with duplicate clusters, a GIS heatmap, SLA warnings and insights. Looks like a clean civic-tech dashboard in orange and white with a namaste logo.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#fff7ee;--card:#fff;--tx:#3a1f0b;--mu:#8c6a4f;--ac:#f76707;--bd:#ffd9b8;--ok:#2f9e44;--bad:#e03131;--warn:#d9480f;--map:#fffaf4;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+
+
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{padding:18px max(16px,calc((100% - 1100px)/2)) 16px;margin:0 0 12px;background:linear-gradient(135deg,#ff922b,#f76707);color:#fff;box-shadow:0 3px 14px rgba(247,103,7,.25)}header .mu{color:rgba(255,255,255,.92)}h1{margin:0;font-size:26px}h1 span{color:#fff}h1 .logo{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;background:#fff;font-size:26px;vertical-align:middle;margin-right:8px;box-shadow:0 2px 8px rgba(0,0,0,.18)}h2{font-size:17px;margin:0 0 10px}.mt{margin:22px 0 10px}
+.tabs{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}.tab{border:1px solid rgba(255,255,255,.65);background:rgba(255,255,255,.18);color:#fff;padding:8px 14px;border-radius:99px;cursor:pointer;font:inherit}.tab.on{background:#fff;color:var(--ac);border-color:#fff;font-weight:600}
+main{max-width:1100px;margin:auto;padding:8px 16px 40px}.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:800px){.g2{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px}.mu{color:var(--mu);font-size:13px}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0}
+textarea,input[type=text]{width:100%;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:10px;padding:9px;font:inherit}
+.btn,.btn2,.chip{border:0;border-radius:10px;padding:9px 14px;cursor:pointer;font:inherit}.btn{background:var(--ac);color:#fff;margin-top:8px}.btn2{background:var(--bg);color:var(--tx);border:1px solid var(--bd)}.chip{background:var(--bg);border:1px solid var(--bd);color:var(--tx);font-size:12px;padding:5px 9px;margin:0 6px 6px 0}.chip.on{background:var(--ac);color:#fff}
+.b{display:inline-block;font-size:11.5px;padding:2px 9px;border-radius:99px;background:var(--bg);border:1px solid var(--bd);margin:0 4px 4px 0}.b.bad{color:var(--bad);border-color:var(--bad)}.b.warn{color:var(--warn);border-color:var(--warn)}.b.ok{color:var(--ok);border-color:var(--ok)}
+.bar{height:8px;border-radius:9px;background:var(--bg);overflow:hidden;border:1px solid var(--bd)}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--ok),var(--warn),var(--bad))}
+.top{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.r{margin-left:auto;font-weight:700;font-size:18px}.why{background:var(--bg);border-left:3px solid var(--ac);padding:8px 10px;border-radius:6px;font-size:13px;margin:8px 0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:12px}.stat{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px}.stat b{font-size:22px;display:block}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:10px 16px;border-radius:10px;display:none;max-width:90%;z-index:9}
+.lb{display:grid;grid-template-columns:130px 1fr 60px;gap:8px;align-items:center;margin:6px 0;font-size:13px}
+</style></head><body>
+<header><h1><span class="logo">🙏</span>Nagrik Setu</h1><div class="mu">AI-assisted grievance classification, prioritisation and duplicate detection — a bridge between citizens and authorities</div>
+<div class="tabs"><button class="tab" data-t="cit" onclick="go('cit')">👤 Citizen</button><button class="tab" data-t="auth" onclick="go('auth')">🏛 Authority dashboard</button><button class="tab" data-t="ins" onclick="go('ins')">📊 Insights</button></div></header>
+<main id="app"></main><div id="toast"></div>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const WARDS=[["Delhi",77.21,28.61,32000],["Mumbai",72.88,19.08,21000],["Thane",72.97,19.2,2000],["Pune",73.86,18.52,7000],["Bengaluru",77.59,12.97,13000],["Hyderabad",78.47,17.39,10000],["Chennai",80.27,13.08,11000],["Kolkata",88.36,22.57,15000],["Ahmedabad",72.57,23.03,8000],["Jaipur",75.79,26.91,4000],["Lucknow",80.95,26.85,4000],["Patna",85.14,25.59,2500],["Bhopal",77.41,23.26,2400],["Nagpur",79.09,21.15,3000],["Surat",72.83,21.17,7000],["Kochi",76.27,9.93,2200],["Guwahati",91.74,26.14,1100],["Chandigarh",76.78,30.73,1200],["Bhubaneswar",85.82,20.3,1100],["Visakhapatnam",83.22,17.69,2100],["Srinagar",74.8,34.08,1500],["Indore",75.86,22.72,3200],["Ranchi",85.31,23.34,1500],["Dehradun",78.03,30.32,900],["Coimbatore",76.96,11.0,2500]].map((w,i)=>({id:i,n:w[0],x:w[1],y:w[2],pop:w[3]*1000}));
+const km=(lo1,la1,lo2,la2)=>{const r=Math.PI/180,a=Math.sin((la2-la1)*r/2)**2+Math.cos(la1*r)*Math.cos(la2*r)*Math.sin((lo2-lo1)*r/2)**2;return 12742*Math.asin(Math.sqrt(a))};
+const wardAt=(x,y)=>WARDS.reduce((a,b)=>km(x,y,a.x,a.y)<=km(x,y,b.x,b.y)?a:b);
+const HING={paani:"water",pani:"water","पानी":"water",nali:"drain",nala:"drain",naali:"drain",sadak:"road","सड़क":"road",gadda:"pothole",gaddha:"pothole",khadda:"pothole","गड्ढा":"pothole",kachra:"garbage",kooda:"garbage","कचरा":"garbage",bijli:"electricity","बिजली":"electricity",batti:"streetlight",band:"stopped",nahi:"not",nhi:"not",aata:"",aa:"",rha:"",raha:"",hai:"",ghanta:"hours",din:"days",se:"since",tut:"broken",toot:"broken",tuta:"broken",bahut:"very",jaldi:"urgent",khatarnak:"dangerous",paise:"bribe",rishwat:"bribe",badbu:"smell",bachche:"children",ghar:"home"};
+const CATS={"Water Supply":{d:"Water Board",k:"water tap pipeline leak supply tanker contaminated",sla:3},"Roads & Potholes":{d:"Public Works",k:"road pothole crack footpath bridge divider",sla:7},"Sanitation & Drainage":{d:"Municipal Sanitation",k:"garbage drain sewage waste smell overflow overflowing dustbin clogged dump",sla:2},"Electricity & Lighting":{d:"Electricity Dept",k:"streetlight electricity power wire pole transformer sparking",sla:2},"Corruption / Harassment":{d:"Vigilance Cell",k:"bribe corruption harassment harass threat extortion",sla:5,sens:1},"General Grievance":{d:"Grievance Cell",k:"",sla:5}};
+const OFFN={"Water Board":["R. Patil","S. Khan"],"Public Works":["A. Deshmukh","M. Iyer"],"Municipal Sanitation":["P. Nair","K. Shaikh"],"Electricity Dept":["V. Joshi","T. D’Souza"],"Vigilance Cell":["Anon Desk A","Anon Desk B"],"Grievance Cell":["N. Rao","L. Singh"]};
+const LOAD={};Object.values(OFFN).flat().forEach(n=>LOAD[n]=0);
+const URG="urgent dangerous danger accident fire sparking overflow children hospital sick school live electrocution collapsed days hours emergency".split(" ");
+const STOP=new Set("the and for our near from with very not has have this that been since please can hai ho pe ke ka ki me are was".split(" "));
+const norm=t=>t.toLowerCase().replace(/[^a-z0-9\u0900-\u097f\s]/g," ").split(/\s+/).filter(Boolean).map(w=>w in HING?HING[w]:w).filter(Boolean);
+const toks=t=>norm(t).filter(w=>w.length>2&&!STOP.has(w));
+const jac=(a,b)=>{const A=new Set(a),B=new Set(b);let i=0;A.forEach(x=>B.has(x)&&i++);const u=A.size+B.size-i;return u?i/u:0};
+const tone=t=>{const l=t.length||1,caps=(t.match(/[A-Z]/g)||[]).length/l,ex=(t.match(/!/g)||[]).length,w=(t.toLowerCase().match(/again|still|ignored|worst|useless|nobody|shameful|pathetic|frustrat|third time|no action|fed up|kab tak/g)||[]).length;return Math.min(100,Math.round(caps*80+ex*10+w*22))};
+let DB=[],ID=100,NOTES=[];const S={tab:"cit",pick:{x:72.97,y:19.2},z:1,txt:"",photo:false,anon:false,last:null,f:"all"};
+const DEMOS=["Mere ghar ke paas paani nahi aa raha 3 din se, bahut urgent hai","Huge pothole near Market Yard gate, accident danger for bikes","Clerk at ward office is asking for bribe to clear my file"];
+function classify(text){const tk=toks(text),nt=norm(text);let best="General Grievance",bh=[];for(const c in CATS){const ks=CATS[c].k.split(" "),h=tk.filter(w=>ks.includes(w));if(h.length>bh.length){best=c;bh=h}}
+return{cat:best,hits:[...new Set(bh)],tk,uh:[...new Set(nt.filter(w=>URG.includes(w)))],conf:bh.length?Math.min(.98,.55+.12*bh.length):.3}}
+const size=c=>DB.filter(o=>o.cluster===c.cluster).length;
+const prio=c=>Math.min(100,c.urg+(size(c)-1)*5+c.fu*6);
+const eta=c=>Math.max(1,CATS[c.cat].sla+Math.ceil(LOAD[c.off]/3)-(prio(c)>75?1:0));
+const live=c=>c.status!=="Closed"&&c.status!=="Awaiting confirmation";
+const risk=c=>{if(!live(c))return"";const r=c.age/CATS[c.cat].sla;return r>=1?"Breached":r>=.7?"At risk":""};
+const esc2=c=>Math.min(99,Math.round(.4*prio(c)+6*size(c)+(c.fu?10:0)));
+const trust=c=>Math.max(5,Math.min(100,55+(c.photo?20:0)+(c.loc?10:0)+(c.gps&&!c.fl.some(f=>f.includes("GPS"))?10:0)+(size(c)>1?10:0)-30*c.fl.length));
+function build(text,user,x,y,o={}){const cl=classify(text),C=CATS[cl.cat],w=wardAt(x,y),closed=o.status==="Closed";
+const c={id:"NS-"+(++ID),user,text,tk:cl.tk,cat:cl.cat,dept:C.d,sens:!!C.sens||!!o.anon,anon:!!o.anon,x,y,ward:w.id,age:o.age||0,conf:cl.conf,hits:cl.hits,uh:cl.uh,photo:!!o.photo,loc:true,gps:o.gps||null,status:o.status||"Open",res:o.res,rd:o.rd,fl:[],tone:tone(text),fu:0,dupOf:null,dupC:0};
+c.urg=Math.min(100,25+12*cl.uh.length+(c.sens?20:0)+(/\d+\s*(days?|din)/i.test(text)?10:0));
+let best=null;DB.forEach(p=>{if(p.cat!==c.cat||p.status==="Closed"||p.sens!==c.sens)return;const d=km(p.x,p.y,x,y);if(d>6||Math.abs(p.age-c.age)>7)return;const cf=.55*(1-d/6)+.45*jac(p.tk,c.tk);if(cf>.3&&(!best||cf>best.cf))best={p,cf}});
+if(best&&!closed){c.cluster=best.p.cluster;c.dupOf=best.p.id;c.dupC=best.cf}else c.cluster=c.id;
+c.dna=[c.cat.slice(0,4).toUpperCase(),"G"+Math.floor(x*10)+"-"+Math.floor(y*10),"W"+Math.floor(c.age/7)].join("|");
+if(!o.seed){const mine=DB.filter(p=>p.user===user&&p.age===0);if(mine.length>=3)c.fl.push("Possible flooding: "+(mine.length+1)+" filings in one session");if(mine.some(p=>jac(p.tk,c.tk)>.9))c.fl.push("Identical text re-filed by same user")}
+if(c.gps){if(!inIndia(c.gps.lon,c.gps.lat))c.fl.push("GPS fix is outside India");else if(km(c.gps.lon,c.gps.lat,x,y)>5)c.fl.push("Pinned location is "+Math.round(km(c.gps.lon,c.gps.lat,x,y))+" km from the GPS fix")}const pool=OFFN[c.dept];c.off=pool.reduce((a,b)=>LOAD[a]<=LOAD[b]?a:b);if(!closed)LOAD[c.off]++;
+DB.push(c);
+if(!o.seed&&c.dupOf)DB.filter(p=>p.cluster===c.cluster&&p.id!==c.id).forEach(p=>NOTES.push({u:p.user,msg:"Update on "+p.id+": "+size(c)+" citizens have now reported this issue. Clustered under one case, ETA ~"+eta(c)+" days."}));
+return c}
+const seed=[["No water supply in our lane since 3 days, children and elderly suffering",80,250,"u2",5],["Pani nahi aa raha 3 din se, very urgent",100,270,"u3",3],["Water pipeline leak near temple, tap pressure very low",70,230,"u4",1],
+["Huge pothole on main road, accident danger for two wheelers",300,90,"u5",4],["Sadak pe bada gadda hai, bike accident ho sakta hai",320,110,"u6",2],["Road crack and pothole near market gate",290,70,"u7",1],
+["Kachra not collected for a week, drain overflow and bad smell",500,280,"u8",6],["Garbage dump overflowing near school, smell and mosquitoes",520,300,"u9",2],
+["Streetlight band hai, lane is dark and unsafe at night",300,260,"u10",3],["Live wire sparking on pole near bus stop, dangerous",90,70,"u11",0],["Clerk demanded bribe to release my licence file",450,60,"u12",2],
+["Streetlight not working near park",330,230,"u13",12,"Closed",2,"Replaced faulty bulb and checked wiring; ward engineer verified"],["Water pipeline leak on 5th lane",110,300,"u14",10,"Closed",3,"Isolated valve, replaced 2m pipe segment, restored pressure"],
+["Garbage pile and drain clogged near market",260,40,"u15",9,"Closed",1,"Deployed jetting machine, cleared drain, added extra pickup"],["Pothole on service road",480,330,"u16",14,"Closed",5,"Cold-mix patch applied, resurfacing scheduled"]];
+const SC=["Bengaluru","Mumbai","Hyderabad","Thane","Delhi","Pune"].map(n=>WARDS.find(w=>w.n===n));
+seed.sort((a,b)=>b[4]-a[4]).forEach(s=>{const C=SC[Math.min(2,Math.floor(s[1]/200))+3*Math.min(1,Math.floor(s[2]/180))];build(s[0],s[3],C.x+(s[1]%200-100)*.0004,C.y-(s[2]%180-90)*.0004,{age:s[4],status:s[5],rd:s[6],res:s[7],seed:1})});
+const rag=c=>DB.filter(o=>o.res&&o.id!==c.id).map(o=>({o,s:jac(o.tk,c.tk)+(o.cat===c.cat?.5:0)})).sort((a,b)=>b.s-a.s).slice(0,2).filter(r=>r.s>.4);
+const bd=(t,k)=>`<span class="b ${k||""}">${esc(t)}</span>`;
+const vbox=()=>{const w=500/S.z,h=520/S.z,c=px(S.pick.x,S.pick.y);return{x:Math.max(0,Math.min(500-w,c[0]-w/2)),y:Math.max(0,Math.min(520-h,c[1]-h/2)),w,h}};
+const locLabel=()=>wardAt(S.pick.x,S.pick.y).n+" area · "+S.pick.y.toFixed(3)+"°N, "+S.pick.x.toFixed(3)+"°E";
+function setPick(lon,lat){S.pick={x:+lon.toFixed(5),y:+lat.toFixed(5)};$("#pm").innerHTML=mapSVG(1,0);$("#pl").textContent=locLabel();const i=$("#gpsinfo");if(i)i.textContent=gpsInfo()}
+function pickAt(e){const sv=e.currentTarget,pt=sv.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform(sv.getScreenCTM().inverse());setPick(q.x/16+67,38-q.y/16)}
+function zoom(f){S.z=Math.max(1,Math.min(32,S.z*f));$("#pm").innerHTML=mapSVG(1,0)}
+function mapSVG(pick,heat){const v=pick?vbox():{x:0,y:0,w:500,h:520},k=500/v.w;
+let s=`<svg viewBox="${v.x} ${v.y} ${v.w} ${v.h}" ${pick?'onclick="pickAt(event)"':""} style="width:100%;border-radius:12px;background:var(--map);cursor:${pick?"crosshair":"default"}"><polygon points="${INDIA.map(p=>px(p[0],p[1]).join(",")).join(" ")}" fill="#ffe8cc" stroke="#f76707" stroke-width="${2/k}" stroke-linejoin="round"/>`;
+WARDS.forEach(w=>{const p=px(w.x,w.y);s+=`<circle cx="${p[0]}" cy="${p[1]}" r="${2.5/k}" fill="#d9480f"/>`+(w.pop>=3e6||k>=2.5?`<text x="${p[0]+4/k}" y="${p[1]+3/k}" font-size="${9/k}" fill="var(--mu)">${w.n}</text>`:"")});
+DB.filter(c=>!c.sens&&live(c)).forEach(c=>{const p=px(c.x,c.y);if(heat)s+=`<circle cx="${p[0]}" cy="${p[1]}" r="${7+size(c)*3}" fill="#e03131" opacity=".22"/>`;s+=`<circle cx="${p[0]}" cy="${p[1]}" r="${2.5/k}" fill="#e03131"/>`});
+if(S.gps&&pick){const p=px(S.gps.lon,S.gps.lat);s+=`<circle cx="${p[0]}" cy="${p[1]}" r="${8/k}" fill="#1c7ed6" opacity=".25"><animate attributeName="r" values="${6/k};${22/k};${6/k}" dur="2s" repeatCount="indefinite"/></circle><circle cx="${p[0]}" cy="${p[1]}" r="${5/k}" fill="#1c7ed6" stroke="#fff" stroke-width="${2/k}"/>`}
+if(pick){const p=px(S.pick.x,S.pick.y);s+=`<circle cx="${p[0]}" cy="${p[1]}" r="${7/k}" fill="#f76707" stroke="#fff" stroke-width="${2/k}"/>`}
+return s+"</svg>"}
+
+
+
+
+function toast(m){const t=$("#toast");t.textContent=m;t.style.display="block";clearTimeout(t._h);t._h=setTimeout(()=>t.style.display="none",3200)}
+const INDIA=[[74.3,36.9],[75.9,36.6],[77.8,35.5],[78.9,34.3],[78.7,32.6],[79.5,31.0],[80.2,30.4],[81.0,30.2],[81.9,30.3],[80.5,28.9],[81.3,28.3],[83.0,27.4],[84.7,27.0],[86.0,26.6],[88.1,26.4],[88.2,27.8],[88.9,27.3],[89.8,26.8],[91.6,26.8],[92.1,27.5],[94.5,29.3],[96.1,29.2],[97.3,28.1],[96.1,27.2],[95.2,26.0],[94.6,24.0],[93.4,22.9],[92.6,21.9],[92.3,25.0],[91.5,25.2],[90.0,25.2],[89.0,26.0],[88.8,24.5],[88.9,23.3],[89.0,21.9],[87.0,21.5],[86.8,20.3],[85.0,19.4],[84.0,18.3],[82.3,16.7],[80.9,15.7],[80.3,13.5],[79.8,11.5],[79.3,10.3],[78.2,8.9],[77.5,8.1],[76.5,9.0],[75.8,11.5],[74.8,13.2],[74.1,15.0],[73.3,17.0],[72.8,19.0],[72.7,21.0],[72.2,21.2],[70.7,20.7],[69.0,22.3],[70.2,23.1],[68.3,23.6],[68.8,24.3],[70.0,24.2],[71.0,24.5],[70.2,26.0],[70.3,27.8],[71.9,27.9],[73.3,29.9],[74.6,31.0],[74.8,32.4],[74.0,33.5],[73.8,34.6]];
+const CITIES=[["Delhi",77.2,28.6],["Mumbai · pilot",72.88,19.07],["Kolkata",88.36,22.57],["Chennai",80.27,13.08],["Bengaluru",77.6,12.97],["Hyderabad",78.48,17.38]];
+const px=(lon,lat)=>[(lon-67)*16,(38-lat)*16];
+const inIndia=(lon,lat)=>{let r=false;for(let i=0,j=INDIA.length-1;i<INDIA.length;j=i++){const a=INDIA[i],b=INDIA[j];if((a[1]>lat)!==(b[1]>lat)&&lon<(b[0]-a[0])*(lat-a[1])/(b[1]-a[1])+a[0])r=!r}return r};
+function indiaMap(){let s=`<svg viewBox="0 0 500 520" style="width:100%;max-height:430px;border-radius:12px;background:var(--map)"><polygon points="${INDIA.map(p=>px(p[0],p[1]).join(",")).join(" ")}" fill="#ffe8cc" stroke="#f76707" stroke-width="2" stroke-linejoin="round"/>`;
+CITIES.forEach(c=>{const p=px(c[1],c[2]);s+=`<circle cx="${p[0]}" cy="${p[1]}" r="3" fill="#d9480f"/><text x="${p[0]+6}" y="${p[1]+4}" font-size="11" fill="var(--mu)">${c[0]}</text>`});
+if(S.gps){const p=px(S.gps.lon,S.gps.lat);s+=`<circle cx="${p[0]}" cy="${p[1]}" r="10" fill="#1c7ed6" opacity=".25"><animate attributeName="r" values="6;24;6" dur="2s" repeatCount="indefinite"/></circle><circle cx="${p[0]}" cy="${p[1]}" r="6" fill="#1c7ed6" stroke="#fff" stroke-width="2"/>`}
+return s+"</svg>"}
+let _w=null;
+function gpsInfo(){const g=S.gps;if(!g)return"Use Live GPS (or the demo fix) to pin your exact position and attach it as location proof.";return"📡 "+g.lat.toFixed(5)+"°N, "+g.lon.toFixed(5)+"°E · ±"+g.acc+" m · "+(inIndia(g.lon,g.lat)?"inside India":"⚠ outside India")+" · pin is "+km(g.lon,g.lat,S.pick.x,S.pick.y).toFixed(1)+" km from fix"}
+function gpsUpdate(){const g=S.gps;if(g){S.pick={x:g.lon,y:g.lat};if(S.z<8)S.z=8}const m=$("#pm");if(m){m.innerHTML=mapSVG(1,0);$("#pl").textContent=locLabel();$("#gpsinfo").textContent=gpsInfo()}}
+function demoGPS(){S.gps={lat:19.2183,lon:72.9781,acc:12};gpsUpdate()}
+function startGPS(){if(!navigator.geolocation)return toast("GPS isn’t available on this device");toast("Requesting location…");try{_w=navigator.geolocation.watchPosition(p=>{S.gps={lat:p.coords.latitude,lon:p.coords.longitude,acc:Math.round(p.coords.accuracy)};gpsUpdate()},e=>toast(e.code===1?"Location permission denied — try the demo fix":"Couldn’t get a GPS signal — try the demo fix"),{enableHighAccuracy:true,maximumAge:5000})}catch(e){toast("Location is blocked in this view — try the demo fix")}}
+function stopGPS(){try{if(_w!=null)navigator.geolocation.clearWatch(_w)}catch(e){}_w=null;S.gps=null;gpsUpdate()}
+function voice(){try{const R=window.SpeechRecognition||window.webkitSpeechRecognition,r=new R();r.lang="hi-IN";r.onresult=e=>{S.txt=e.results[0][0].transcript;render()};r.start();toast("Listening… speak in Hindi, Marathi or English")}catch(e){toast("Voice input isn’t supported in this browser")}}
+function submit(){const t=(S.txt||"").trim();if(t.length<10)return toast("Please describe the issue in a few more words");const c=build(t,"you",S.pick.x,S.pick.y,{photo:S.photo,anon:S.anon,gps:S.gps});S.last=c.id;S.txt="";S.photo=false;S.anon=false;render();scrollTo(0,0)}
+function analysis(c){const n=size(c),w=WARDS[c.ward].n;
+return`<div class="card"><div class="top"><b>${c.id}</b>${bd(c.cat)}${c.sens?bd("🔒 Restricted channel","bad"):""}<span class="r">${prio(c)}</span></div><div class="bar"><i style="width:${prio(c)}%"></i></div>
+<p class="mu" style="margin:8px 0 0">Normalised text: <i>${esc(norm(c.text).join(" "))}</i></p>
+<div class="why"><b>Why this classification?</b><br>Matched keywords: ${c.hits.length?esc(c.hits.join(", ")):"none (sent to general desk)"} · confidence ${Math.round(c.conf*100)}%<br>Urgency signals: ${c.uh.length?esc(c.uh.join(", ")):"none"}${n>1?`<br>${n-1} similar report(s) near ${esc(w)} this week raise priority`:""}${c.sens?"<br>Sensitive topic → anonymised, hidden from public map":""}</div>
+<p>Routed to <b>${c.dept}</b> → <b>${c.off}</b> (least-loaded officer)<br>Expected resolution: <b>~${eta(c)} days</b> · Credibility ${trust(c)}%${c.gps?" · 📡 GPS-tagged ("+c.gps.lat.toFixed(4)+", "+c.gps.lon.toFixed(4)+")":""}</p>
+${c.dupOf?`<div class="why">🧬 Possible duplicate of <b>${c.dupOf}</b> (${Math.round(c.dupC*100)}% confidence). Linked, not hidden — an officer confirms. Fingerprint: <code>${c.dna}</code></div>`:`<p class="mu">No duplicate found. Fingerprint: <code>${c.dna}</code></p>`}
+${c.fl.map(f=>bd("⚠ "+f,"warn")).join("")}</div>`}
+function myCard(c){return`<div class="card"><div class="top"><b>${c.id}</b>${bd(c.status,c.status==="Closed"?"ok":c.status==="Reopened"?"bad":"")}${bd("ETA ~"+eta(c)+"d")}<span class="mu">${esc(WARDS[c.ward].n)}</span></div><p>${esc(c.text)}</p>
+${c.status==="Awaiting confirmation"?`<div class="why">Officer note: ${esc(c.res)}<br>Is the issue really fixed?</div><button class="btn2" onclick="confirmFix('${c.id}',1)">✅ Yes, fixed</button> <button class="btn2" onclick="confirmFix('${c.id}',0)">❌ No, reopen</button>`:
+c.status!=="Closed"?`<div class="row"><input type="text" id="fu_${c.id}" placeholder="Add a follow-up comment…"><button class="btn2" onclick="followUp('${c.id}')">Send</button></div>`:""}</div>`}
+function followUp(id){const c=DB.find(x=>x.id===id),t=$("#fu_"+id).value.trim();if(!t)return;const tn=tone(t);c.fu++;c.urg=Math.min(100,c.urg+5+Math.round(tn/4));toast(tn>30?"Frustration detected (tone "+tn+") — priority raised to "+prio(c):"Follow-up logged — priority raised to "+prio(c));render()}
+function confirmFix(id,ok){const c=DB.find(x=>x.id===id);if(ok){c.status="Closed";c.rd=Math.max(1,c.age)}else{c.status="Reopened";c.urg=Math.min(100,c.urg+15);c.fl.push("Citizen disputed closure");toast("Reopened and escalated to supervisor for audit")}render()}
+function cit(){const mine=DB.filter(c=>c.user==="you").reverse(),nt=NOTES.filter(n=>n.u==="you").slice(-3).reverse(),L=DB.find(c=>c.id===S.last);
+return`<div class="g2"><div class="card"><h2>File a complaint</h2><div>${DEMOS.map((d,i)=>`<button class="chip" onclick="S.txt=DEMOS[${i}];render()">${esc(d.slice(0,28))}…</button>`).join("")}</div>
+<textarea id="tx" rows="4" placeholder="Describe the issue in English, Hindi, Marathi or Hinglish…" oninput="S.txt=this.value">${esc(S.txt)}</textarea>
+<div class="row"><button class="btn2" onclick="voice()">🎙 Voice</button><label class="mu">📷 Photo <input type="file" accept="image/*" onchange="S.photo=!!this.files.length"></label><label class="mu"><input type="checkbox" ${S.anon?"checked":""} onchange="S.anon=this.checked"> File anonymously</label></div>
+<p class="mu">Tap anywhere on the map of India to pin the location 📍 <b id="pl">${locLabel()}</b></p><div class="row"><button class="btn2" onclick="zoom(2)">＋ Zoom</button><button class="btn2" onclick="zoom(.5)">－</button><button class="btn2" onclick="S.z=1;$('#pm').innerHTML=mapSVG(1,0)">Reset</button><button class="btn2" onclick="startGPS()">📡 Live GPS</button><button class="btn2" onclick="demoGPS()">Demo fix</button><button class="btn2" onclick="stopGPS()">Stop</button></div><div id="pm">${mapSVG(1,0)}</div><p class="mu" id="gpsinfo">${gpsInfo()}</p><button class="btn" onclick="submit()">Submit complaint</button></div>
+<div>${L?analysis(L):'<div class="card mu">Submit a complaint to see the AI analysis, explanation, duplicate check and expected resolution time here.</div>'}${nt.map(n=>`<div class="card mu">🔔 ${esc(n.msg)}</div>`).join("")}</div></div>
+<h2 class="mt">My complaints</h2>${mine.map(myCard).join("")||'<p class="mu">Nothing filed yet.</p>'}`}
+function authCard(c){const n=size(c),r=risk(c),rg=rag(c),open=live(c);
+return`<div class="card"><div class="top"><b>${c.id}</b>${bd(c.cat)}${c.sens?bd("🔒 Restricted","bad"):""}${n>1?bd("Cluster ×"+n,"warn"):""}${r?bd(r==="Breached"?"⏱ SLA breached":"⏱ SLA at risk",r==="Breached"?"bad":"warn"):""}${bd(c.status)}<span class="r">${prio(c)}</span></div>
+<div class="bar"><i style="width:${prio(c)}%"></i></div><p>${c.gps?bd("📡 GPS-tagged","ok")+" ":""}${c.anon?"<i>[Anonymous filer]</i> ":""}${esc(c.text)}</p>
+<p class="mu">${esc(WARDS[c.ward].n)} · ${c.dept} → ${c.off} · credibility ${trust(c)}% ${trust(c)<50?"(verify before acting)":""} · escalation risk ${esc2(c)>=65?"High":esc2(c)>=40?"Medium":"Low"} (${esc2(c)}) · age ${c.age}d</p>
+${c.fl.map(f=>bd("⚠ "+f,"warn")).join("")}${c.dupOf&&c.cluster!==c.id?`<div class="why">🧬 Linked to ${c.dupOf} (${Math.round(c.dupC*100)}% match). <button class="chip" onclick="unlink('${c.id}')">Not a duplicate — unlink</button></div>`:""}
+${open?`${rg.length?`<div class="why"><b>Suggested resolution</b> (from similar past cases)<br>${rg.map(x=>"• "+esc(x.o.res)+" <span class='mu'>("+x.o.id+")</span>").join("<br>")}</div>`:""}
+<textarea id="rn_${c.id}" rows="2" placeholder="Resolution note">${rg.length?esc(rg[0].o.res):""}</textarea><div class="row"><button class="btn2" onclick="setSt('${c.id}','In progress')">Start work</button><button class="btn" style="margin:0" onclick="resolve('${c.id}')">Mark resolved${n>1?" (whole cluster)":""}</button></div>`:c.res?`<p class="mu">Resolution: ${esc(c.res)}</p>`:""}</div>`}
+const setSt=(id,s)=>{DB.find(c=>c.id===id).status=s;render()};
+function unlink(id){const c=DB.find(x=>x.id===id);c.cluster=c.id;c.dupOf=null;render()}
+function resolve(id){const c=DB.find(x=>x.id===id),note=($("#rn_"+id).value||"").trim();if(!note)return toast("Add a resolution note first");
+DB.filter(m=>m.cluster===c.cluster&&live(m)).forEach(m=>{m.res=note;LOAD[m.off]=Math.max(0,LOAD[m.off]-1);if(m.user==="you")m.status="Awaiting confirmation";else{m.status="Closed";m.rd=Math.max(1,m.age)}if(m.user!==c.user||m===c)NOTES.push({u:m.user,msg:m.id+" marked resolved: "+note})});toast("Resolved. Citizens notified for verification.");render()}
+function auth(){const L=DB.filter(c=>live(c)||c.status==="Awaiting confirmation");let v=DB.slice();
+if(S.f==="priv")v=v.filter(c=>c.sens);else if(S.f==="risk")v=v.filter(c=>risk(c));else if(S.f==="open")v=v.filter(live);
+v.sort((a,b)=>(live(b)-live(a))||prio(b)-prio(a));
+return`<div class="stats"><div class="stat"><b>${DB.filter(live).length}</b>open cases</div><div class="stat"><b>${new Set(DB.filter(live).map(c=>c.cluster)).size}</b>unique issues after dedup</div><div class="stat"><b>${DB.filter(c=>risk(c)).length}</b>SLA at risk / breached</div><div class="stat"><b>${DB.filter(c=>c.sens).length}</b>restricted</div></div>
+<div>${[["all","All"],["open","Open"],["risk","⏱ SLA risk"],["priv","🔒 Restricted"]].map(f=>`<button class="chip ${S.f===f[0]?"on":""}" onclick="S.f='${f[0]}';render()">${f[1]}</button>`).join("")}</div><div class="g2">${v.map(authCard).join("")||'<p class="mu">Nothing here.</p>'}</div>`}
+const SEAS=m=>m>=5&&m<=8?["Monsoon","Waterlogging, drain overflow and pothole complaints surge — pre-clear drains and stage pump crews.","Sanitation & Drainage"]:m>=2&&m<=4?["Summer","Water-shortage and transformer-overload complaints peak — plan tanker routes.","Water Supply"]:["Winter","Streetlight failures and low-visibility road incidents rise with early dark — audit lighting.","Electricity & Lighting"];
+function ins(){const pub=DB.filter(c=>!c.sens),se=SEAS(new Date().getMonth()),g={};pub.forEach(c=>{const k=c.ward+"|"+c.cat;(g[k]=g[k]||[]).push(c)});
+const sys=Object.entries(g).filter(e=>e[1].length>=3),rate=WARDS.map(w=>({w,r:pub.filter(c=>c.ward===w.id).length/w.pop*1e6})),avg=rate.reduce((a,b)=>a+b.r,0)/rate.length,silent=rate.filter(x=>x.r<avg*.6).sort((a,b)=>b.w.pop-a.w.pop).slice(0,4);
+const dep=Object.keys(OFFN).map(d=>{const a=DB.filter(c=>c.dept===d),cl=a.filter(c=>c.rd),av=cl.length?cl.reduce((s,c)=>s+c.rd,0)/cl.length:0,br=a.filter(c=>risk(c)==="Breached").length;return{d,open:a.filter(live).length,av,br,sc:Math.max(5,Math.round(100-av*7-br*10))}}).filter(x=>x.open||x.av).sort((a,b)=>b.sc-a.sc);
+return`<div class="g2"><div class="card"><h2>🗺 Live GIS hotspot map</h2>${mapSVG(0,1)}<p class="mu">Bigger glow = more clustered reports. Restricted complaints are excluded from this public view.</p></div>
+<div><div class="card"><h2>🌦 Seasonal early-warning: ${se[0]}</h2><p>${se[1]}</p><p class="mu">Currently ${pub.filter(c=>c.cat===se[2]&&live(c)).length} open ${se[2]} cases.</p></div>
+<div class="card"><h2>🧩 Systemic issue reports</h2>${sys.map(e=>`<div class="why"><b>${WARDS[e[1][0].ward].n}</b>: ${e[1].length} ${e[1][0].cat} complaints suggest an infrastructure failure, not isolated incidents. Recommend a root-cause audit.</div>`).join("")||'<p class="mu">No recurring clusters yet.</p>'}</div>
+<div class="card"><h2>🔇 Silent zones (possible under-reporting)</h2>${silent.map(x=>`<div class="why"><b>${x.w.n}</b>: ${x.r.toFixed(2)} complaints per million people vs average ${avg.toFixed(2)} — may reflect a digital divide, not absence of problems. Consider outreach camps.</div>`).join("")||'<p class="mu">Reporting looks balanced.</p>'}</div></div></div>
+<div class="g2"><div class="card"><h2>🏆 Department accountability</h2>${dep.map(x=>`<div class="lb"><span>${x.d}</span><div class="bar"><i style="width:${x.sc}%;background:var(--ok)"></i></div><span>${x.sc}</span></div><div class="mu" style="margin:-4px 0 6px 138px">${x.open} open · avg ${x.av.toFixed(1)}d · ${x.br} breaches</div>`).join("")}</div>
+<div class="card"><h2>👥 Officer workload (auto-balancing)</h2>${Object.entries(OFFN).map(e=>e[1].map(n=>`<div class="lb"><span>${n}</span><div class="bar"><i style="width:${Math.min(100,LOAD[n]*18)}%"></i></div><span>${LOAD[n]}</span></div>`).join("")).join("")}<p class="mu">New cases go to the officer with the lowest backlog in the matched department.</p></div></div>`}
+function go(t){S.tab=t;render()}
+function render(){document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("on",b.dataset.t===S.tab));$("#app").innerHTML=S.tab==="cit"?cit():S.tab==="auth"?auth():ins()}
+render();
+</script></body></html>
